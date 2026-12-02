@@ -13,7 +13,7 @@ import (
 func main() {
 	f, _ := os.Open("./input.txt")
 	defer f.Close()
-	fmt.Println(part1(f))
+	fmt.Println(part2(f))
 }
 
 func part1(input io.Reader) int {
@@ -37,9 +37,19 @@ func part1(input io.Reader) int {
 
 func part2(input io.Reader) int {
 	sc := bufio.NewScanner(input)
+	frequency := map[int]int{}
 	for sc.Scan() {
-		_ = sc.Text()
-
+		n := sc.Text()
+		id, err := strconv.Atoi(n)
+		if err != nil {
+			panic(err)
+		}
+		frequency[id]++
 	}
-	return 0
+	uniqueIds := slices.Collect(maps.Keys(frequency))
+	slices.SortFunc(uniqueIds, func(a, b int) int {
+		return frequency[a] - frequency[b]
+	})
+
+	return uniqueIds[0] * uniqueIds[1] * uniqueIds[2]
 }
