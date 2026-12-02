@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
+	"strings"
 )
 
 func main() {
@@ -14,7 +16,7 @@ func main() {
 }
 
 var pattern = map[rune]int{
-	'r': 0,
+	'r': 6,
 	'o': 1,
 	'y': 2,
 	'g': 3,
@@ -48,30 +50,9 @@ func part2(input io.Reader) int {
 	sc := bufio.NewScanner(input)
 	sc.Scan()
 	program := []rune(sc.Text())
-	distance := 0
 
-	prev := 'r'
-	for i := range program {
-		max := 0
-		maxJ := 0
-		for j := i; j < len(program); j++ {
-			jp := program[j]
-			curDis := mod(pattern[jp]-pattern[prev], 6)
-			if curDis == 0 {
-				curDis = 6
-			}
-			if curDis > max {
-				max = curDis
-				maxJ = j
-			}
-		}
-		tmp := program[i]
-		program[i] = program[maxJ]
-		program[maxJ] = tmp
-
-		prev = program[i]
-		distance += max
-	}
-
-	return distance
+	slices.SortFunc(program, func(a, b rune) int {
+		return pattern[b] - pattern[a]
+	})
+	return part1(strings.NewReader(string(program)))
 }
