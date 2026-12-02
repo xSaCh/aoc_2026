@@ -8,10 +8,28 @@ import (
 )
 
 func Test1(t *testing.T) {
-	input := strings.NewReader(``)
+	input := strings.NewReader(`obbvb`)
 
 	result := part1(input)
-	require.Equal(t, 0, result)
+	require.Equal(t, 16, result)
+}
+func Test1B(t *testing.T) {
+	input := strings.NewReader(`roygbv`)
+
+	result := part1(input)
+	require.Equal(t, 11, result)
+}
+func Test1C(t *testing.T) {
+	input := strings.NewReader(`vbgyor`)
+
+	result := part1(input)
+	require.Equal(t, 30, result)
+}
+func Test1D(t *testing.T) {
+	input := strings.NewReader(`vvvvvv`)
+
+	result := part1(input)
+	require.Equal(t, 35, result)
 }
 func Test2(t *testing.T) {
 	input := strings.NewReader(``)

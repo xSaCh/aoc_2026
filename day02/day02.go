@@ -13,12 +13,35 @@ func main() {
 	fmt.Println(part1(f))
 }
 
+var pattern = map[rune]int{
+	'r': 0,
+	'o': 1,
+	'y': 2,
+	'g': 3,
+	'b': 4,
+	'v': 5,
+}
+
+func mod(a, b int) int {
+	return (a%b + b) % b
+}
+
 func part1(input io.Reader) int {
 	sc := bufio.NewScanner(input)
-	for sc.Scan() {
-		_ = sc.Text()
+	sc.Scan()
+	program := sc.Text()
+
+	distance := 0
+	prevPos := 0
+	for _, w := range program {
+		curDis := mod(pattern[w]-prevPos, 6)
+		if curDis == 0 {
+			curDis = 6
+		}
+		distance += curDis
+		prevPos = pattern[w]
 	}
-	return 0
+	return distance
 }
 
 func part2(input io.Reader) int {
