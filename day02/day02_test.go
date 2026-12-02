@@ -32,8 +32,26 @@ func Test1D(t *testing.T) {
 	require.Equal(t, 35, result)
 }
 func Test2(t *testing.T) {
-	input := strings.NewReader(``)
+	input := strings.NewReader(`rrbbyy`)
 
 	result := part2(input)
-	require.Equal(t, 0, result)
+	require.Equal(t, 32, result)
+}
+func Test2B(t *testing.T) {
+	input := strings.NewReader(`vrvbvg`)
+
+	result := part2(input)
+	require.Equal(t, 33, result)
+}
+func Test2C(t *testing.T) {
+	input := strings.NewReader(`groovyyoyo`)
+
+	result := part2(input)
+	require.Equal(t, 55, result)
+}
+func Test2D(t *testing.T) {
+	input := strings.NewReader(`roygbvroygbvroygbv`)
+
+	result := part2(input)
+	require.Equal(t, 103, result)
 }

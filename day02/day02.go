@@ -10,7 +10,7 @@ import (
 func main() {
 	f, _ := os.Open("./input.txt")
 	defer f.Close()
-	fmt.Println(part1(f))
+	fmt.Println(part2(f))
 }
 
 var pattern = map[rune]int{
@@ -46,9 +46,32 @@ func part1(input io.Reader) int {
 
 func part2(input io.Reader) int {
 	sc := bufio.NewScanner(input)
-	for sc.Scan() {
-		_ = sc.Text()
+	sc.Scan()
+	program := []rune(sc.Text())
+	distance := 0
 
+	prev := 'r'
+	for i := range program {
+		max := 0
+		maxJ := 0
+		for j := i; j < len(program); j++ {
+			jp := program[j]
+			curDis := mod(pattern[jp]-pattern[prev], 6)
+			if curDis == 0 {
+				curDis = 6
+			}
+			if curDis > max {
+				max = curDis
+				maxJ = j
+			}
+		}
+		tmp := program[i]
+		program[i] = program[maxJ]
+		program[maxJ] = tmp
+
+		prev = program[i]
+		distance += max
 	}
-	return 0
+
+	return distance
 }
