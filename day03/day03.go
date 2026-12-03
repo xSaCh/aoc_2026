@@ -71,10 +71,7 @@ func part2(input io.Reader) int {
 			if grid[i][j] {
 				for a := 1; a < len(grid)-i; a++ {
 					for b := 0; b < len(grid[i])-j; b++ {
-						// fmt.Printf("Trying at %d,%d with a=%d b=%d\n", i, j, a, b)
 						if TreesAtCornerStep(grid, i, j, a, b) {
-							// fmt.Printf("Found at %d,%d with a=%d b=%d\n", i, j, a, b)
-							// fmt.Printf("Points are (%d,%d) (%d,%d) (%d,%d) (%d,%d)\n\n", i, j, i+a, j+b, i+a-b, j+a+b, i-b, j+a)
 							count++
 						}
 					}
