@@ -5,12 +5,13 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 )
 
 func main() {
 	f, _ := os.Open("./input.txt")
 	defer f.Close()
-	fmt.Println(part1(f))
+	fmt.Println(part2(f))
 }
 
 func comp(a, b string) (bool, []byte) {
@@ -65,9 +66,10 @@ func part1(input io.Reader) int {
 
 func part2(input io.Reader) int {
 	sc := bufio.NewScanner(input)
+	strBldr := strings.Builder{}
 	for sc.Scan() {
-		_ = sc.Text()
-
+		strBldr.WriteString(sc.Text())
 	}
-	return 0
+	// fmt.Printf("strBldr: %v\n", strBldr.String())
+	return part1(strings.NewReader(strBldr.String()))
 }
