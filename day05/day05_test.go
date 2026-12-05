@@ -14,8 +14,8 @@ func Test1(t *testing.T) {
 	require.Equal(t, 4268, result)
 }
 func Test2(t *testing.T) {
-	input := strings.NewReader(``)
+	input := strings.NewReader(`[9] [*9] [/2] [1->9] [oct] [bksp]`)
 
 	result := part2(input)
-	require.Equal(t, 0, result)
+	require.Equal(t, 35332647, result)
 }

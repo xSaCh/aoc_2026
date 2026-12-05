@@ -12,7 +12,7 @@ import (
 func main() {
 	f, _ := os.Open("./input.txt")
 	defer f.Close()
-	fmt.Println(part1(f))
+	fmt.Println(part2(f))
 }
 
 type BtnOpt int
@@ -34,6 +34,49 @@ type Button struct {
 }
 
 func part1(input io.Reader) int {
+	parsedBtns := parseInputBtns(input)
+	seen := map[int]bool{}
+	sum := 0
+	for i := range parsedBtns {
+		for j := range parsedBtns {
+			for k := range parsedBtns {
+				num := pressBtn(parsedBtns[i], pressBtn(parsedBtns[j], pressBtn(parsedBtns[k], 0)))
+				if !seen[num] {
+					sum += num
+				}
+				seen[num] = true
+
+			}
+		}
+	}
+
+	return sum
+}
+
+func part2(input io.Reader) int {
+	parsedBtns := parseInputBtns(input)
+	seen := map[int]bool{}
+	sum := 0
+	q := []int{0}
+	for len(q) != 0 {
+		cur := q[0]
+		q = q[1:]
+		for _, btn := range parsedBtns {
+			num := pressBtn(btn, cur)
+			if num > 9999 {
+				continue
+			}
+			if !seen[num] {
+				sum += num
+				seen[num] = true
+				q = append(q, num)
+			}
+		}
+	}
+	return sum
+
+}
+func parseInputBtns(input io.Reader) []Button {
 	sc := bufio.NewScanner(input)
 	parsedBtns := make([]Button, 0)
 	for sc.Scan() {
@@ -58,31 +101,7 @@ func part1(input io.Reader) int {
 			parsedBtns[i].raw = inp
 		}
 	}
-	seen := map[int]bool{}
-	sum := 0
-	for i := 0; i < len(parsedBtns); i++ {
-		for j := 0; j < len(parsedBtns); j++ {
-			for k := 0; k < len(parsedBtns); k++ {
-				num := pressBtn(parsedBtns[i], pressBtn(parsedBtns[j], pressBtn(parsedBtns[k], 0)))
-				if !seen[num] {
-					sum += num
-				}
-				seen[num] = true
-
-			}
-		}
-	}
-
-	return sum
-}
-
-func part2(input io.Reader) int {
-	sc := bufio.NewScanner(input)
-	for sc.Scan() {
-		_ = sc.Text()
-
-	}
-	return 0
+	return parsedBtns
 }
 
 func pressBtn(btn Button, input int) int {
