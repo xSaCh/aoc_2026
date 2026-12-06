@@ -28,6 +28,6 @@ func Test2(t *testing.T) {
 3-1
 8-3`)
 
-	result := part2(input)
-	require.Equal(t, 0, result)
+	result := part2(input, [2]int{11, 20}, [2]int{10, 22}, [2]int{12, 20}, 7)
+	require.Equal(t, [2]int{12, 22}, result)
 }
