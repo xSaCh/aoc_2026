@@ -90,61 +90,70 @@ func part2(input io.Reader, PA, PB, PC [2]int, target int) [2]int {
 	}
 	printGrid(grid)
 
-	px1, py1 := PB[0]-PA[0], PB[1]-PA[1]
-	px2, py2 := PC[0]-PA[0], PC[1]-PA[1]
+	ax, ay := gridMap[1][0], gridMap[1][1]
+	bx, by := gridMap[2][0], gridMap[2][1]
+	cx, cy := gridMap[3][0], gridMap[3][1]
+	tx, ty := gridMap[target][0], gridMap[target][1]
 
-	// fmt.Println(px1, py1, px2, py2)
-	for range 30 {
-		ax, ay := findInMap(grid, 1)
-		bx, by := findInMap(grid, 2)
-		cx, cy := findInMap(grid, 3)
-		// fmt.Println(ax, ay, bx, by, cx, cy)
-		gx1, gy1 := bx-ax, by-ay
-		gx2, gy2 := cx-ax, cy-ay
-
-		// fmt.Println(gx1, gy1, gx2, gy2)
-
-		dir1 := px1*gy1 == py1*gx1 && (px1*gx1+py1*gy1) > 0
-		dir2 := px2*gy2 == py2*gx2 && (px2*gx2+py2*gy2) > 0
-
-		sameScale := px1*gx2 == px2*gx1 &&
-			py1*gy2 == py2*gy1 &&
-			px1*gy2 == py2*gx1 &&
-			py1*gx2 == px2*gy1
-		if dir1 && dir2 && sameScale {
-			s := 0.0
-			if gx1 != 0 {
-				s = float64(px1) / float64(gx1)
-			} else {
-				s = float64(px1) / float64(gx1)
-			}
-			ox := float64(PA[0]) - (float64(ax) * s)
-			oy := float64(PA[1]) - (float64(ay) * s)
-			fmt.Println(ox, oy)
-			tx, ty := findInMap(grid, 7)
-			nx := int(float64(tx)*s + ox)
-			ny := int(float64(ty)*s + oy)
-			return [2]int{nx, ny}
+	for i := range 3 {
+		switch i {
+		case 1:
+			ax, ay = ay, N-1-ax
+			bx, by = by, N-1-bx
+			cx, cy = cy, N-1-cx
+			tx, ty = ty, N-1-tx
+		case 2:
+			ax = N - 1 - ax
+			bx = N - 1 - bx
+			cx = N - 1 - cx
+			tx = N - 1 - tx
 		}
-		rotateInPlace(grid)
+		for range 4 {
+			o, s := check(ax, ay, bx, by, cx, cy, PA, PB, PC)
+			if s != -1 {
+				nx := int(tx*s + o[0])
+				ny := int(ty*s + o[1])
+				return [2]int{nx, ny}
+			}
+			ax, ay = ay, N-1-ax
+			bx, by = by, N-1-bx
+			cx, cy = cy, N-1-cx
+			tx, ty = ty, N-1-tx
 
+		}
 	}
-	fmt.Println(findInMap(grid, 1))
+
 	return [2]int{-1, -1}
 }
 
-func printGrid(grid [][]*Node) {
-	for _, row := range grid {
-		for _, node := range row {
-			if node == nil {
-				fmt.Printf("\t.")
-			} else {
-				fmt.Printf("\t%d", node.Value)
-			}
+func check(ax, ay, bx, by, cx, cy int, PA, PB, PC [2]int) ([2]int, int) {
+
+	px1, py1 := PB[0]-PA[0], PB[1]-PA[1]
+	px2, py2 := PC[0]-PA[0], PC[1]-PA[1]
+
+	gx1, gy1 := bx-ax, by-ay
+	gx2, gy2 := cx-ax, cy-ay
+
+	dir1 := px1*gy1 == py1*gx1 && (px1*gx1+py1*gy1) > 0
+	dir2 := px2*gy2 == py2*gx2 && (px2*gx2+py2*gy2) > 0
+
+	sameScale := px1*gx2 == px2*gx1 &&
+		py1*gy2 == py2*gy1 &&
+		px1*gy2 == py2*gx1 &&
+		py1*gx2 == px2*gy1
+	if dir1 && dir2 && sameScale {
+		s := 0.0
+		if gx1 != 0 {
+			s = float64(px2) / float64(gx2)
+		} else {
+			s = float64(px1) / float64(gx1)
 		}
-		fmt.Println()
+		ox := float64(PA[0]) - (float64(ax) * s)
+		oy := float64(PA[1]) - (float64(ay) * s)
+		fmt.Println(ox, oy)
+		return [2]int{int(ox), int(oy)}, int(s)
 	}
-	fmt.Println()
+	return [2]int{}, -1
 }
 
 type Instruction struct {
@@ -163,19 +172,6 @@ func (n *Node) String() string {
 		edgeValues[i] = edge.Value
 	}
 	return fmt.Sprintf("%v:%v", n.Value, edgeValues)
-}
-
-func PrintGraph(graph map[int]*Node) {
-	fmt.Printf("graph: ")
-	for _, k := range slices.Sorted(maps.Keys(graph)) {
-		edgeValues := make([]int, len(graph[k].Edges))
-		for i, edge := range graph[k].Edges {
-			edgeValues[i] = edge.Value
-		}
-		slices.Sort(edgeValues)
-		fmt.Printf("%v:%v ", k, edgeValues)
-	}
-	fmt.Printf("\n")
 }
 
 func WalkTowardsMiddle(corner *Node, visited map[int]bool, walked *[]*Node) *Node {
@@ -232,28 +228,29 @@ func parseGraph(input io.Reader) map[int]*Node {
 	return graph
 }
 
-func rotateInPlace(matrix [][]*Node) {
-	n := len(matrix)
-
-	// 1. Transpose (swap across main diagonal)
-	for r := 0; r < n; r++ {
-		for c := r + 1; c < n; c++ {
-			matrix[r][c], matrix[c][r] = matrix[c][r], matrix[r][c]
-		}
-	}
-
-	// 2. Reverse each row
-	for r := 0; r < n; r++ {
-		slices.Reverse(matrix[r])
-	}
-}
-func findInMap(grid [][]*Node, value int) (int, int) {
-	for i, row := range grid {
-		for j, node := range row {
-			if node != nil && node.Value == value {
-				return i, j
+func printGrid(grid [][]*Node) {
+	for _, row := range grid {
+		for _, node := range row {
+			if node == nil {
+				fmt.Printf("\t.")
+			} else {
+				fmt.Printf("\t%d", node.Value)
 			}
 		}
+		fmt.Println()
 	}
-	return -1, -1
+	fmt.Println()
+}
+
+func printGraph(graph map[int]*Node) {
+	fmt.Printf("graph: ")
+	for _, k := range slices.Sorted(maps.Keys(graph)) {
+		edgeValues := make([]int, len(graph[k].Edges))
+		for i, edge := range graph[k].Edges {
+			edgeValues[i] = edge.Value
+		}
+		slices.Sort(edgeValues)
+		fmt.Printf("%v:%v ", k, edgeValues)
+	}
+	fmt.Printf("\n")
 }
