@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"os"
 	"slices"
@@ -48,7 +49,7 @@ func main() {
 
 func part1(input io.Reader) [2]int {
 	grid := make(map[string][2]int)
-	queue := parseInstructions(input)
+	queue, _ := parseInstructions(input)
 	for len(queue) > 0 {
 		ins := queue[0]
 		queue = queue[1:]
@@ -79,27 +80,14 @@ func part1(input io.Reader) [2]int {
 
 func part2(input io.Reader, target string) [2]int {
 
-	// grid := make(map[string][2]int)
-	queue := parseInstructions(input)
+	queue, namesMap := parseInstructions(input)
 
-	names := []string{}
+	names := slices.Sorted(maps.Keys(namesMap))
+
+	augmented := [][]float64{}
+
 	for _, q := range queue {
-		names = append(names, q.Of)
-		if q.Type == BETWEEN {
-			names = append(names, q.A)
-			names = append(names, q.B)
-		}
-		if q.Type == FROM {
-			names = append(names, q.A)
-		}
-	}
-	slices.Sort(names)
-	names = slices.Compact(names)
-	mA := [][]int{}
-	mBx := []int{}
-	mBy := []int{}
-	for _, q := range queue {
-		row := make([]int, len(names))
+		row := make([]float64, len(names)+2)
 		bx, by := 0, 0
 
 		switch q.Type {
@@ -119,20 +107,11 @@ func part2(input io.Reader, target string) [2]int {
 			row[slices.Index(names, q.B)] = -1
 		}
 
-		mA = append(mA, row)
-		mBx = append(mBx, bx)
-		mBy = append(mBy, by)
+		row[len(names)] = float64(bx)
+		row[len(names)+1] = float64(by)
+		augmented = append(augmented, row)
 	}
 
-	augmented := [][]float64{}
-	for i := 0; i < len(mA); i++ {
-		augmented = append(augmented, make([]float64, len(mA[0])+2))
-		for j := 0; j < len(mA[0]); j++ {
-			augmented[i][j] = float64(mA[i][j])
-		}
-		augmented[i][len(mA[0])] = float64(mBx[i])
-		augmented[i][len(mA[0])+1] = float64(mBy[i])
-	}
 	soln := ToRREF(augmented)
 
 	targetIndex := slices.Index(names, target)
@@ -145,8 +124,9 @@ func part2(input io.Reader, target string) [2]int {
 	return [2]int{-1, -1}
 }
 
-func parseInstructions(input io.Reader) []Instruction {
+func parseInstructions(input io.Reader) ([]Instruction, map[string]bool) {
 	sc := bufio.NewScanner(input)
+	names := map[string]bool{}
 	queue := make([]Instruction, 0)
 	for sc.Scan() {
 		instruction := strings.Split(sc.Text(), " is ")
@@ -156,10 +136,14 @@ func parseInstructions(input io.Reader) []Instruction {
 			x, _ := strconv.Atoi(coordStr[0])
 			y, _ := strconv.Atoi(coordStr[1])
 			queue = append(queue, Instruction{Type: AT, X: x, Y: y, Of: instruction[0]})
+			names[instruction[0]] = true
 
 		case strings.HasPrefix(instruction[1], "between"):
 			ptsStr := strings.Split(instruction[1][8:], " and ")
 			queue = append(queue, Instruction{Type: BETWEEN, A: ptsStr[0], B: ptsStr[1], Of: instruction[0]})
+			names[instruction[0]] = true
+			names[ptsStr[0]] = true
+			names[ptsStr[1]] = true
 
 		default:
 			ins := strings.Split(instruction[1], " from ")
@@ -167,10 +151,11 @@ func parseInstructions(input io.Reader) []Instruction {
 			x, _ := strconv.Atoi(coords[0])
 			y, _ := strconv.Atoi(coords[1])
 			queue = append(queue, Instruction{Type: FROM, X: x, Y: y, A: fromPt, Of: instruction[0]})
-
+			names[instruction[0]] = true
+			names[fromPt] = true
 		}
 	}
-	return queue
+	return queue, names
 }
 
 func ToRREF(matrix [][]float64) [][]float64 {
