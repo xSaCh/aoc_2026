@@ -16,8 +16,10 @@ Password length: 8`)
 	require.Equal(t, "dceacbed", result)
 }
 func Test2(t *testing.T) {
-	input := strings.NewReader(``)
+	input := strings.NewReader(`Seed: abcde
+Password start: 60
+Password length: 8`)
 
 	result := part2(input)
-	require.Equal(t, "", result)
+	require.Equal(t, "edebcaac", result)
 }

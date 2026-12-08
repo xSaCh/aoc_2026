@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -12,7 +13,7 @@ import (
 func main() {
 	f, _ := os.Open("./input.txt")
 	defer f.Close()
-	fmt.Println(part1(f))
+	fmt.Println(part2(f))
 }
 
 func part1(input io.Reader) string {
@@ -41,9 +42,26 @@ func part1(input io.Reader) string {
 
 func part2(input io.Reader) string {
 	sc := bufio.NewScanner(input)
-	for sc.Scan() {
-		_ = sc.Text()
+	sc.Scan()
+	seed := strings.Split(sc.Text(), ": ")[1]
+	sc.Scan()
+	startPos, _ := strconv.Atoi(strings.Split(sc.Text(), ": ")[1])
+	sc.Scan()
+	passLen, _ := strconv.Atoi(strings.Split(sc.Text(), ": ")[1])
 
+	rotatedPass := []byte{}
+	for i := startPos + 100000000000000 - 1; i < startPos+100000000000000+passLen-1; i++ {
+		rotatedPass = append(rotatedPass, getCharacterAtI(seed, float64(i)))
 	}
-	return ""
+	return string(rotatedPass)
+}
+
+func getCharacterAtI(seed string, i float64) byte {
+	for i >= float64(len(seed)) {
+		generated := i - float64(len(seed))
+		iteration := float64((int(math.Sqrt(float64(generated*8+1))) - 1) / 2)
+		offset := generated - ((iteration * (iteration + 1)) / 2)
+		i = 2*iteration - offset
+	}
+	return seed[int(i)]
 }
